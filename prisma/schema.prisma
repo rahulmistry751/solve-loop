@@ -1,0 +1,60 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../app/generated/prisma"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+model Course {
+  id      Int      @id @default(autoincrement())
+  title   String
+  modules Module[]
+}
+
+model Module {
+  id         Int      @id @default(autoincrement())
+  courseId   Int
+  title      String
+  orderIndex Int
+  course     Course   @relation(fields: [courseId], references: [id])
+  lessons    Lesson[]
+}
+
+model Lesson {
+  id          Int              @id @default(autoincrement())
+  moduleId    Int
+  title       String
+  description String           @db.Text
+  videoUrl    String?
+  orderIndex  Int
+  module      Module           @relation(fields: [moduleId], references: [id])
+  resources   LessonResource[]
+  progress    UserProgress[]
+}
+
+model LessonResource {
+  id         Int    @id @default(autoincrement())
+  lessonId   Int
+  title      String
+  url        String
+  orderIndex Int
+  lesson     Lesson @relation(fields: [lessonId], references: [id])
+}
+
+model UserProgress {
+  id           Int       @id @default(autoincrement())
+  userId       Int       @default(1)
+  lessonId     Int
+  completed    Boolean   @default(false)
+  lastViewedAt DateTime?
+  lesson       Lesson    @relation(fields: [lessonId], references: [id])
+
+  @@unique([userId, lessonId])
+}
+
+model UserState {
+  userId       Int  @id
+  lastLessonId Int?
+}
